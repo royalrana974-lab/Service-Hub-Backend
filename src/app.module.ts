@@ -10,6 +10,10 @@ import { UserModule } from './user/user.module';
 import { OtpModule } from './otp/otp.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ServicesModule } from './services/services.module';
+import { ProviderService } from './provider/provider.service';
+import { ProviderModule } from './provider/provider.module';
+import { DrizzleService } from './db/drizzle.service';
+import { DrizzleModule } from './db/drizzle.module';
 
 @Module({
   imports: [
@@ -34,6 +38,9 @@ import { ServicesModule } from './services/services.module';
     OtpModule, // Handles OTP generation and verification
     CategoriesModule, // Manages service categories
     ServicesModule, // Manages services assigned to categories
+    ProviderModule,
+    DrizzleModule,
   ],
+  providers: [ProviderService, DrizzleService],
 })
 export class AppModule {}
