@@ -101,4 +101,3 @@ describe('AuthService - verifyOtp', () => {
     expect(mockUserService.verifyPhone).toHaveBeenCalledWith(unverifiedUser.id);
   });
 });
-

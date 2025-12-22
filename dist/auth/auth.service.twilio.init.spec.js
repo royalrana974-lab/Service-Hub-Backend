@@ -7,6 +7,7 @@ const otp_service_1 = require("../otp/otp.service");
 const jwt_1 = require("@nestjs/jwt");
 const config_1 = require("@nestjs/config");
 const auth_service_test_setup_1 = require("./auth.service.test-setup");
+const email_service_1 = require("../email/email.service");
 describe('AuthService - Twilio Initialization', () => {
     it('should initialize Twilio client when credentials are provided', async () => {
         const mockTwilioClient = {
@@ -29,6 +30,7 @@ describe('AuthService - Twilio Initialization', () => {
                 auth_service_1.AuthService,
                 { provide: user_service_1.UserService, useValue: auth_service_test_setup_1.mockUserService },
                 { provide: otp_service_1.OtpService, useValue: auth_service_test_setup_1.mockOtpService },
+                { provide: email_service_1.EmailService, useValue: auth_service_test_setup_1.mockEmailService },
                 { provide: jwt_1.JwtService, useValue: auth_service_test_setup_1.mockJwtService },
                 { provide: config_1.ConfigService, useValue: auth_service_test_setup_1.mockConfigService },
             ],
@@ -54,6 +56,7 @@ describe('AuthService - Twilio Initialization', () => {
                 auth_service_1.AuthService,
                 { provide: user_service_1.UserService, useValue: auth_service_test_setup_1.mockUserService },
                 { provide: otp_service_1.OtpService, useValue: auth_service_test_setup_1.mockOtpService },
+                { provide: email_service_1.EmailService, useValue: auth_service_test_setup_1.mockEmailService },
                 { provide: jwt_1.JwtService, useValue: auth_service_test_setup_1.mockJwtService },
                 { provide: config_1.ConfigService, useValue: auth_service_test_setup_1.mockConfigService },
             ],

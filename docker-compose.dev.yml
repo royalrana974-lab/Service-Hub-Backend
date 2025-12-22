@@ -21,8 +21,8 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.dev
-      target: development
+      dockerfile: Dockerfile
+      target: builder
     container_name: service-hub-api-dev
     restart: unless-stopped
     ports:
@@ -48,6 +48,7 @@ services:
     networks:
       - service-hub-dev-network
     command: npm run start:dev
+    user: root
 
 volumes:
   mongodb_dev_data:

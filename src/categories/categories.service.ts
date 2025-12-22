@@ -67,4 +67,3 @@ export class CategoriesService {
     return { inserted, skipped };
   }
 }
-

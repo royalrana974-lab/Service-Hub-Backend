@@ -42,4 +42,3 @@ export async function createUserTestModule(): Promise<TestingModule> {
 export function resetUserMocks() {
   jest.clearAllMocks();
 }
-

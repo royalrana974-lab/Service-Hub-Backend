@@ -145,4 +145,3 @@ describe('AuthService - Twilio SMS (Part 1)', () => {
     expect(result.otp).toBe(otpCode);
   });
 });
-

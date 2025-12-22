@@ -26,6 +26,12 @@ let ServicesController = class ServicesController {
     async findAll() {
         return this.servicesService.findAll();
     }
+    async getPublicStats() {
+        return this.servicesService.getPublicStats();
+    }
+    async getPartnerStats() {
+        return this.servicesService.getPartnerStats();
+    }
     async findByCategoryId(categoryId) {
         return this.servicesService.findByCategoryId(categoryId);
     }
@@ -56,6 +62,20 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], ServicesController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('stats/public'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ServicesController.prototype, "getPublicStats", null);
+__decorate([
+    (0, common_1.Get)('stats/partner'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ServicesController.prototype, "getPartnerStats", null);
 __decorate([
     (0, common_1.Get)('category/:categoryId'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),

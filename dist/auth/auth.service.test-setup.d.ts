@@ -6,12 +6,18 @@ export declare const mockUserService: {
     findByEmail: jest.Mock<any, any, any>;
     createUser: jest.Mock<any, any, any>;
     verifyPhone: jest.Mock<any, any, any>;
+    verifyEmail: jest.Mock<any, any, any>;
     updateUser: jest.Mock<any, any, any>;
+    comparePassword: jest.Mock<any, any, any>;
 };
 export declare const mockOtpService: {
     createOtp: jest.Mock<any, any, any>;
     verifyOtp: jest.Mock<any, any, any>;
     getLatestOtp: jest.Mock<any, any, any>;
+};
+export declare const mockEmailService: {
+    sendRegistrationSuccessEmail: jest.Mock<any, any, any>;
+    sendVerificationEmail: jest.Mock<any, any, any>;
 };
 export declare const mockJwtService: {
     sign: jest.Mock<any, any, any>;

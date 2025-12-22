@@ -4,6 +4,13 @@ import { Model, Types } from 'mongoose';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { Service, ServiceDocument } from './schemas/service.schema';
 import { Category, CategoryDocument } from '../categories/schemas/category.schema';
+import { User, UserDocument, UserRole } from '../user/schemas/user.schema';
+import {
+  ProviderRegistration,
+  ProviderRegistrationDocument,
+  ProviderStatus,
+} from '../provider-registration/schemas/provider-registration.schema';
+import { Booking, BookingDocument, BookingStatus } from '../bookings/schemas/booking.schema';
 
 @Injectable()
 export class ServicesService {
@@ -12,6 +19,12 @@ export class ServicesService {
     private serviceModel: Model<ServiceDocument>,
     @InjectModel(Category.name)
     private categoryModel: Model<CategoryDocument>,
+    @InjectModel(User.name)
+    private userModel: Model<UserDocument>,
+    @InjectModel(ProviderRegistration.name)
+    private providerRegistrationModel: Model<ProviderRegistrationDocument>,
+    @InjectModel(Booking.name)
+    private bookingModel: Model<BookingDocument>,
   ) {}
 
   async create(dto: CreateServiceDto): Promise<Service> {
@@ -117,5 +130,70 @@ export class ServicesService {
       throw new NotFoundException(`Service with ID ${id} not found`);
     }
   }
-}
 
+  async getPublicStats() {
+    // Count total customers (users with customer role)
+    const totalCustomers = await this.userModel.countDocuments({ role: UserRole.CUSTOMER });
+
+    // Count approved providers
+    const totalProviders = await this.providerRegistrationModel.countDocuments({
+      status: ProviderStatus.APPROVED,
+    });
+
+    // Count total services
+    const totalServices = await this.serviceModel.countDocuments();
+
+    // Calculate average rating from all services
+    const services = await this.serviceModel
+      .find({ rating: { $exists: true, $ne: null } })
+      .lean()
+      .exec();
+    const totalRating = services.reduce((sum, s) => sum + (s.rating || 0), 0);
+    const servicesWithRating = services.filter((s) => s.rating && s.rating > 0).length;
+    const averageRating =
+      servicesWithRating > 0 ? Number((totalRating / servicesWithRating).toFixed(1)) : 4.8;
+
+    return {
+      totalCustomers,
+      totalProviders,
+      totalServices,
+      averageRating,
+    };
+  }
+
+  async getPartnerStats() {
+    // Count active partners (approved providers)
+    const activePartners = await this.providerRegistrationModel.countDocuments({
+      status: ProviderStatus.APPROVED,
+    });
+
+    // Calculate total earnings from completed bookings
+    const completedBookings = await this.bookingModel
+      .find({ status: BookingStatus.COMPLETED })
+      .lean()
+      .exec();
+    const totalEarnings = completedBookings.reduce((sum, booking) => sum + (booking.amount || 0), 0);
+
+    // Count jobs completed
+    const jobsCompleted = await this.bookingModel.countDocuments({
+      status: BookingStatus.COMPLETED,
+    });
+
+    // Calculate average rating from all services
+    const services = await this.serviceModel
+      .find({ rating: { $exists: true, $ne: null } })
+      .lean()
+      .exec();
+    const totalRating = services.reduce((sum, s) => sum + (s.rating || 0), 0);
+    const servicesWithRating = services.filter((s) => s.rating && s.rating > 0).length;
+    const averageRating =
+      servicesWithRating > 0 ? Number((totalRating / servicesWithRating).toFixed(1)) : 4.8;
+
+    return {
+      activePartners,
+      totalEarnings,
+      jobsCompleted,
+      averageRating,
+    };
+  }
+}

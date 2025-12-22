@@ -15,10 +15,12 @@ import { ConfigService } from '@nestjs/config';
 import {
   mockUserService,
   mockOtpService,
+  mockEmailService,
   mockJwtService,
   mockConfigService,
   twilio,
 } from './auth.service.test-setup';
+import { EmailService } from '../email/email.service';
 
 describe('AuthService - Twilio Initialization', () => {
   it('should initialize Twilio client when credentials are provided', async () => {
@@ -42,6 +44,7 @@ describe('AuthService - Twilio Initialization', () => {
         AuthService,
         { provide: UserService, useValue: mockUserService },
         { provide: OtpService, useValue: mockOtpService },
+        { provide: EmailService, useValue: mockEmailService },
         { provide: JwtService, useValue: mockJwtService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
@@ -68,6 +71,7 @@ describe('AuthService - Twilio Initialization', () => {
         AuthService,
         { provide: UserService, useValue: mockUserService },
         { provide: OtpService, useValue: mockOtpService },
+        { provide: EmailService, useValue: mockEmailService },
         { provide: JwtService, useValue: mockJwtService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
@@ -77,4 +81,3 @@ describe('AuthService - Twilio Initialization', () => {
     expect(newService).toBeDefined();
   });
 });
-

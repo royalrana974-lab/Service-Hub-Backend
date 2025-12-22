@@ -10,6 +10,12 @@ import { UserModule } from './user/user.module';
 import { OtpModule } from './otp/otp.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ServicesModule } from './services/services.module';
+import { ServiceReviewsModule } from './service-reviews/service-reviews.module';
+import { ProviderRegistrationModule } from './provider-registration/provider-registration.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { PaymentModule } from './payment/payment.module';
+import { EmailModule } from './email/email.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -34,6 +40,12 @@ import { ServicesModule } from './services/services.module';
     OtpModule, // Handles OTP generation and verification
     CategoriesModule, // Manages service categories
     ServicesModule, // Manages services assigned to categories
+    ServiceReviewsModule, // Manages service ratings and reviews
+    ProviderRegistrationModule, // Manages provider registration (3-step process)
+    BookingsModule, // Manages service bookings
+    PaymentModule, // Handles Stripe payment processing
+    EmailModule, // Handles email sending via nodemailer
+    ChatModule, // Handles WebSocket chat functionality with auto-reply
   ],
 })
 export class AppModule {}

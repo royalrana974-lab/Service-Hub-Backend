@@ -1,0 +1,1 @@
+{"version":3,"file":"create-conversation.dto.js","sourceRoot":"","sources":["../../../src/chat/dto/create-conversation.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;AAAA,qDAA8E;AAE9E,MAAa,qBAAqB;CAYjC;AAZD,sDAYC;AATC;IAFC,IAAA,2BAAS,GAAE;IACX,IAAA,4BAAU,GAAE;;yDACM;AAInB;IAFC,IAAA,2BAAS,GAAE;IACX,IAAA,4BAAU,GAAE;;wDACM;AAInB;IAFC,IAAA,2BAAS,GAAE;IACX,IAAA,4BAAU,GAAE;;wDACM"}

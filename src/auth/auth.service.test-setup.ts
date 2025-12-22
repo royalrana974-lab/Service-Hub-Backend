@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { UserService } from '../user/user.service';
 import { OtpService } from '../otp/otp.service';
+import { EmailService } from '../email/email.service';
 import { UserRole } from '../user/schemas/user.schema';
 import twilio from 'twilio';
 
@@ -25,13 +26,20 @@ export const mockUserService = {
   findByEmail: jest.fn(),
   createUser: jest.fn(),
   verifyPhone: jest.fn(),
+  verifyEmail: jest.fn(),
   updateUser: jest.fn(),
+  comparePassword: jest.fn(),
 };
 
 export const mockOtpService = {
   createOtp: jest.fn(),
   verifyOtp: jest.fn(),
   getLatestOtp: jest.fn(),
+};
+
+export const mockEmailService = {
+  sendRegistrationSuccessEmail: jest.fn().mockResolvedValue(undefined),
+  sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
 };
 
 export const mockJwtService = {
@@ -78,6 +86,10 @@ export async function createTestModule(): Promise<TestingModule> {
         useValue: mockOtpService,
       },
       {
+        provide: EmailService,
+        useValue: mockEmailService,
+      },
+      {
         provide: JwtService,
         useValue: mockJwtService,
       },
@@ -113,6 +125,7 @@ export function createTwilioTestModule(mockConfig: any): Promise<TestingModule> 
       AuthService,
       { provide: UserService, useValue: mockUserService },
       { provide: OtpService, useValue: mockOtpService },
+      { provide: EmailService, useValue: mockEmailService },
       { provide: JwtService, useValue: mockJwtService },
       { provide: ConfigService, useValue: mockConfig },
     ],
@@ -126,4 +139,3 @@ export function createMockTwilioClient() {
     },
   };
 }
-

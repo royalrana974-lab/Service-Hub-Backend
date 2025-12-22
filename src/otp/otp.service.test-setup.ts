@@ -38,4 +38,3 @@ export async function createOtpTestModule(): Promise<TestingModule> {
 export function resetOtpMocks() {
   jest.clearAllMocks();
 }
-

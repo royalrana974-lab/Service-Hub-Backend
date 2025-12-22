@@ -2,14 +2,7 @@
  * DTO for email registration
  * Validates email, password, and full name fields
  */
-import {
-  IsString,
-  IsNotEmpty,
-  IsEmail,
-  MinLength,
-  MaxLength,
-  Matches,
-} from 'class-validator';
+import { IsString, IsNotEmpty, IsEmail, MinLength, MaxLength, Matches } from 'class-validator';
 import { Match } from '../../common/validators/match.validator';
 
 export class EmailRegisterDto {
@@ -38,4 +31,3 @@ export class EmailRegisterDto {
   @Match('password', { message: 'Confirm password must match password' })
   confirmPassword: string;
 }
-

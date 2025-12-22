@@ -34,4 +34,3 @@ export const ServiceSchema = SchemaFactory.createForClass(Service);
 
 // Index for faster queries by category
 ServiceSchema.index({ categoryId: 1 });
-

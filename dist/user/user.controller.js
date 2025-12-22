@@ -16,6 +16,7 @@ exports.UserController = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const user_service_1 = require("./user.service");
+const update_profile_dto_1 = require("./dto/update-profile.dto");
 let UserController = class UserController {
     constructor(userService) {
         this.userService = userService;
@@ -23,7 +24,20 @@ let UserController = class UserController {
     async getProfile(req) {
         const user = await this.userService.findById(req.user.id || req.user._id);
         if (!user) {
-            throw new Error('User not found');
+            throw new common_1.NotFoundException('User not found');
+        }
+        const userObj = user.toObject ? user.toObject() : user;
+        const { password: _password, ...userWithoutPassword } = userObj;
+        return userWithoutPassword;
+    }
+    async updateProfile(req, dto) {
+        const userId = req.user.id || req.user._id;
+        if (!userId) {
+            throw new common_1.NotFoundException('User ID not found in token');
+        }
+        const user = await this.userService.updateUser(userId.toString(), dto);
+        if (!user) {
+            throw new common_1.NotFoundException('User not found');
         }
         const userObj = user.toObject ? user.toObject() : user;
         const { password: _password, ...userWithoutPassword } = userObj;
@@ -39,6 +53,16 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], UserController.prototype, "getProfile", null);
+__decorate([
+    (0, common_1.Put)('profile'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, update_profile_dto_1.UpdateProfileDto]),
+    __metadata("design:returntype", Promise)
+], UserController.prototype, "updateProfile", null);
 exports.UserController = UserController = __decorate([
     (0, common_1.Controller)('user'),
     __metadata("design:paramtypes", [user_service_1.UserService])

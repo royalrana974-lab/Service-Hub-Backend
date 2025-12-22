@@ -1,11 +1,13 @@
 import { Document } from 'mongoose';
 export declare enum UserRole {
     CUSTOMER = "customer",
-    PROVIDER = "provider"
+    PROVIDER = "provider",
+    ADMIN = "admin"
 }
 export declare enum AuthMethod {
     PHONE = "phone",
-    EMAIL = "email"
+    EMAIL = "email",
+    GOOGLE = "google"
 }
 export type UserDocument = User & Document;
 export declare class User {

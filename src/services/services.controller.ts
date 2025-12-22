@@ -28,6 +28,18 @@ export class ServicesController {
     return this.servicesService.findAll();
   }
 
+  @Get('stats/public')
+  @HttpCode(HttpStatus.OK)
+  async getPublicStats() {
+    return this.servicesService.getPublicStats();
+  }
+
+  @Get('stats/partner')
+  @HttpCode(HttpStatus.OK)
+  async getPartnerStats() {
+    return this.servicesService.getPartnerStats();
+  }
+
   @Get('category/:categoryId')
   @HttpCode(HttpStatus.OK)
   async findByCategoryId(@Param('categoryId') categoryId: string) {
@@ -53,4 +65,3 @@ export class ServicesController {
     return { message: 'Service deleted successfully' };
   }
 }
-

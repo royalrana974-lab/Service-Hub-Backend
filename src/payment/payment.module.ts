@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { PaymentService } from './payment.service';
+import { PaymentController } from './payment.controller';
+import { ConfigModule } from '@nestjs/config';
+import { Payment, PaymentSchema } from './schemas/payment.schema';
+
+@Module({
+  imports: [
+    ConfigModule,
+    MongooseModule.forFeature([{ name: Payment.name, schema: PaymentSchema }]),
+  ],
+  controllers: [PaymentController],
+  providers: [PaymentService],
+  exports: [PaymentService],
+})
+export class PaymentModule {}

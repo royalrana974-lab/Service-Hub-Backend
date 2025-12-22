@@ -37,4 +37,3 @@ export class CreateServiceDto {
   @Min(0, { message: 'reviewsCount must be greater than or equal to 0' })
   reviewsCount?: number;
 }
-

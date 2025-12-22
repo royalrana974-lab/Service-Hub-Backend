@@ -4,6 +4,7 @@
  */
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { AppModule } from './app.module';
 
 /**
@@ -32,6 +33,9 @@ async function bootstrap() {
     origin: true,
     credentials: true,
   });
+
+  // Configure WebSocket adapter for Socket.IO
+  app.useWebSocketAdapter(new IoAdapter(app));
 
   // Get port from environment variable or default to 3000
   const port = process.env.PORT || 3000;

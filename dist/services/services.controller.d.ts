@@ -5,6 +5,18 @@ export declare class ServicesController {
     constructor(servicesService: ServicesService);
     create(dto: CreateServiceDto): Promise<import("./schemas/service.schema").Service>;
     findAll(): Promise<import("./schemas/service.schema").Service[]>;
+    getPublicStats(): Promise<{
+        totalCustomers: number;
+        totalProviders: number;
+        totalServices: number;
+        averageRating: number;
+    }>;
+    getPartnerStats(): Promise<{
+        activePartners: number;
+        totalEarnings: number;
+        jobsCompleted: number;
+        averageRating: number;
+    }>;
     findByCategoryId(categoryId: string): Promise<import("./schemas/service.schema").Service[]>;
     findById(id: string): Promise<import("./schemas/service.schema").Service>;
     update(id: string, dto: Partial<CreateServiceDto>): Promise<import("./schemas/service.schema").Service>;

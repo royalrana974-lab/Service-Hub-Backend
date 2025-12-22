@@ -15,4 +15,3 @@ export class EmailLoginDto {
   @MaxLength(50, { message: 'Password must not exceed 50 characters' })
   password: string;
 }
-

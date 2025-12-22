@@ -18,10 +18,16 @@ const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const service_schema_1 = require("./schemas/service.schema");
 const category_schema_1 = require("../categories/schemas/category.schema");
+const user_schema_1 = require("../user/schemas/user.schema");
+const provider_registration_schema_1 = require("../provider-registration/schemas/provider-registration.schema");
+const booking_schema_1 = require("../bookings/schemas/booking.schema");
 let ServicesService = class ServicesService {
-    constructor(serviceModel, categoryModel) {
+    constructor(serviceModel, categoryModel, userModel, providerRegistrationModel, bookingModel) {
         this.serviceModel = serviceModel;
         this.categoryModel = categoryModel;
+        this.userModel = userModel;
+        this.providerRegistrationModel = providerRegistrationModel;
+        this.bookingModel = bookingModel;
     }
     async create(dto) {
         const category = await this.categoryModel.findById(dto.categoryId).exec();
@@ -107,13 +113,65 @@ let ServicesService = class ServicesService {
             throw new common_1.NotFoundException(`Service with ID ${id} not found`);
         }
     }
+    async getPublicStats() {
+        const totalCustomers = await this.userModel.countDocuments({ role: user_schema_1.UserRole.CUSTOMER });
+        const totalProviders = await this.providerRegistrationModel.countDocuments({
+            status: provider_registration_schema_1.ProviderStatus.APPROVED,
+        });
+        const totalServices = await this.serviceModel.countDocuments();
+        const services = await this.serviceModel
+            .find({ rating: { $exists: true, $ne: null } })
+            .lean()
+            .exec();
+        const totalRating = services.reduce((sum, s) => sum + (s.rating || 0), 0);
+        const servicesWithRating = services.filter((s) => s.rating && s.rating > 0).length;
+        const averageRating = servicesWithRating > 0 ? Number((totalRating / servicesWithRating).toFixed(1)) : 4.8;
+        return {
+            totalCustomers,
+            totalProviders,
+            totalServices,
+            averageRating,
+        };
+    }
+    async getPartnerStats() {
+        const activePartners = await this.providerRegistrationModel.countDocuments({
+            status: provider_registration_schema_1.ProviderStatus.APPROVED,
+        });
+        const completedBookings = await this.bookingModel
+            .find({ status: booking_schema_1.BookingStatus.COMPLETED })
+            .lean()
+            .exec();
+        const totalEarnings = completedBookings.reduce((sum, booking) => sum + (booking.amount || 0), 0);
+        const jobsCompleted = await this.bookingModel.countDocuments({
+            status: booking_schema_1.BookingStatus.COMPLETED,
+        });
+        const services = await this.serviceModel
+            .find({ rating: { $exists: true, $ne: null } })
+            .lean()
+            .exec();
+        const totalRating = services.reduce((sum, s) => sum + (s.rating || 0), 0);
+        const servicesWithRating = services.filter((s) => s.rating && s.rating > 0).length;
+        const averageRating = servicesWithRating > 0 ? Number((totalRating / servicesWithRating).toFixed(1)) : 4.8;
+        return {
+            activePartners,
+            totalEarnings,
+            jobsCompleted,
+            averageRating,
+        };
+    }
 };
 exports.ServicesService = ServicesService;
 exports.ServicesService = ServicesService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(service_schema_1.Service.name)),
     __param(1, (0, mongoose_1.InjectModel)(category_schema_1.Category.name)),
+    __param(2, (0, mongoose_1.InjectModel)(user_schema_1.User.name)),
+    __param(3, (0, mongoose_1.InjectModel)(provider_registration_schema_1.ProviderRegistration.name)),
+    __param(4, (0, mongoose_1.InjectModel)(booking_schema_1.Booking.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model,
         mongoose_2.Model])
 ], ServicesService);
 //# sourceMappingURL=services.service.js.map

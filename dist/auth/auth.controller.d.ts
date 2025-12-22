@@ -3,6 +3,7 @@ import { SendOtpDto } from './dto/send-otp.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { EmailRegisterDto } from './dto/email-register.dto';
 import { EmailLoginDto } from './dto/email-login.dto';
+import { Response } from 'express';
 export declare class AuthController {
     private authService;
     constructor(authService: AuthService);
@@ -28,4 +29,18 @@ export declare class AuthController {
         access_token: string;
         user: any;
     }>;
+    sendEmailVerification(dto: {
+        email: string;
+    }): Promise<{
+        message: string;
+        otp?: string;
+    }>;
+    verifyEmail(dto: {
+        email: string;
+        otp: string;
+    }): Promise<{
+        message: string;
+    }>;
+    googleAuth(): Promise<void>;
+    googleAuthCallback(req: any, res: Response): Promise<void>;
 }

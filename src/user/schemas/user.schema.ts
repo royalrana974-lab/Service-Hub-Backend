@@ -11,20 +11,24 @@ import { Document } from 'mongoose';
  * User roles enum
  * CUSTOMER - Regular service consumer
  * PROVIDER - Service provider
+ * ADMIN - Administrator
  */
 export enum UserRole {
   CUSTOMER = 'customer',
   PROVIDER = 'provider',
+  ADMIN = 'admin',
 }
 
 /**
  * Authentication methods enum
  * PHONE - Phone number OTP authentication
  * EMAIL - Email and password authentication
+ * GOOGLE - Google OAuth authentication
  */
 export enum AuthMethod {
   PHONE = 'phone',
   EMAIL = 'email',
+  GOOGLE = 'google',
 }
 
 export type UserDocument = User & Document;

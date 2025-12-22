@@ -15,6 +15,12 @@ const user_module_1 = require("./user/user.module");
 const otp_module_1 = require("./otp/otp.module");
 const categories_module_1 = require("./categories/categories.module");
 const services_module_1 = require("./services/services.module");
+const service_reviews_module_1 = require("./service-reviews/service-reviews.module");
+const provider_registration_module_1 = require("./provider-registration/provider-registration.module");
+const bookings_module_1 = require("./bookings/bookings.module");
+const payment_module_1 = require("./payment/payment.module");
+const email_module_1 = require("./email/email.module");
+const chat_module_1 = require("./chat/chat.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -37,6 +43,12 @@ exports.AppModule = AppModule = __decorate([
             otp_module_1.OtpModule,
             categories_module_1.CategoriesModule,
             services_module_1.ServicesModule,
+            service_reviews_module_1.ServiceReviewsModule,
+            provider_registration_module_1.ProviderRegistrationModule,
+            bookings_module_1.BookingsModule,
+            payment_module_1.PaymentModule,
+            email_module_1.EmailModule,
+            chat_module_1.ChatModule,
         ],
     })
 ], AppModule);

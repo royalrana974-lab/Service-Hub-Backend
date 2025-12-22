@@ -58,4 +58,3 @@ describe('AuthService - getOtpForTesting', () => {
     expect(result.message).toContain('No active OTP found');
   });
 });
-

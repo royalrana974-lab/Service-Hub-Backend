@@ -15,11 +15,13 @@ var UserRole;
 (function (UserRole) {
     UserRole["CUSTOMER"] = "customer";
     UserRole["PROVIDER"] = "provider";
+    UserRole["ADMIN"] = "admin";
 })(UserRole || (exports.UserRole = UserRole = {}));
 var AuthMethod;
 (function (AuthMethod) {
     AuthMethod["PHONE"] = "phone";
     AuthMethod["EMAIL"] = "email";
+    AuthMethod["GOOGLE"] = "google";
 })(AuthMethod || (exports.AuthMethod = AuthMethod = {}));
 let User = class User {
 };

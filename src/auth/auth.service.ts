@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../user/user.service';
 import { OtpService } from '../otp/otp.service';
+import { EmailService } from '../email/email.service';
 import { SendOtpDto } from './dto/send-otp.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { EmailRegisterDto } from './dto/email-register.dto';
@@ -16,6 +17,7 @@ import { EmailLoginDto } from './dto/email-login.dto';
 import { AuthMethod } from '../user/schemas/user.schema';
 import { ConflictException } from '@nestjs/common';
 import twilio from 'twilio';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +26,7 @@ export class AuthService {
   constructor(
     private userService: UserService,
     private otpService: OtpService,
+    private emailService: EmailService,
     private jwtService: JwtService,
     private configService: ConfigService,
   ) {
@@ -149,17 +152,19 @@ export class AuthService {
     }
 
     if (!user.isPhoneVerified) {
-      await this.userService.verifyPhone(user.id);
+      const userId = user._id?.toString() || user.id?.toString();
+      await this.userService.verifyPhone(userId);
       user.isPhoneVerified = true;
     }
 
-    const payload = { sub: user.id, phoneNumber: user.phoneNumber };
+    const userId = user._id?.toString() || user.id?.toString();
+    const payload = { sub: userId, phoneNumber: user.phoneNumber, role: user.role };
     const access_token = this.jwtService.sign(payload);
 
     return {
       access_token,
       user: {
-        id: user.id,
+        _id: user._id || user.id,
         phoneNumber: user.phoneNumber,
         role: user.role,
         isPhoneVerified: user.isPhoneVerified,
@@ -200,14 +205,34 @@ export class AuthService {
       lastName,
     });
 
+    // Send registration success/welcome email
+    try {
+      await this.emailService.sendRegistrationSuccessEmail(dto.email, firstName);
+      console.log(`Registration success email sent to ${dto.email}`);
+    } catch (error) {
+      console.error(`Failed to send registration success email to ${dto.email}:`, error);
+      // Don't throw error - user is still registered
+    }
+
+    // Generate email verification OTP and send verification email
+    try {
+      const emailOtp = await this.otpService.createOtp(dto.email);
+      await this.emailService.sendVerificationEmail(dto.email, emailOtp, firstName);
+      console.log(`Verification email sent to ${dto.email}`);
+    } catch (error) {
+      console.error(`Failed to send verification email to ${dto.email}:`, error);
+      // Don't throw error - user is still registered, they just need to request verification again
+    }
+
     // Generate JWT token
-    const payload = { sub: user.id, email: user.email };
+    const userId = user._id?.toString() || user.id?.toString();
+    const payload = { sub: userId, email: user.email, role: user.role };
     const access_token = this.jwtService.sign(payload);
 
     return {
       access_token,
       user: {
-        id: user.id,
+        _id: user._id || user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -215,6 +240,63 @@ export class AuthService {
         isEmailVerified: user.isEmailVerified,
       },
     };
+  }
+
+  /**
+   * Send email verification OTP
+   * Generates OTP and sends verification email
+   * @param email - User's email address
+   * @returns Success message
+   */
+  async sendEmailVerification(email: string): Promise<{ message: string; otp?: string }> {
+    const user = await this.userService.findByEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('User with this email does not exist');
+    }
+
+    if (user.isEmailVerified) {
+      return { message: 'Email is already verified' };
+    }
+
+    const otp = await this.otpService.createOtp(email);
+    const isDevelopment = this.configService.get<string>('NODE_ENV') !== 'production';
+
+    try {
+      await this.emailService.sendVerificationEmail(email, otp, user.firstName);
+      console.log(`Verification email sent to ${email}`);
+
+      return {
+        message: 'Verification email sent successfully',
+        otp: isDevelopment ? otp : undefined, // Return OTP in development mode
+      };
+    } catch (error) {
+      console.error(`Failed to send verification email to ${email}:`, error);
+      throw new UnauthorizedException('Failed to send verification email');
+    }
+  }
+
+  /**
+   * Verify email with OTP
+   * Verifies the OTP and marks email as verified
+   * @param email - User's email address
+   * @param otp - OTP code to verify
+   * @returns Success message
+   */
+  async verifyEmail(email: string, otp: string): Promise<{ message: string }> {
+    const user = await this.userService.findByEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('User with this email does not exist');
+    }
+
+    const isValid = await this.otpService.verifyOtp(email, otp);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid or expired OTP');
+    }
+
+    const userId = user._id?.toString() || user.id?.toString();
+    await this.userService.verifyEmail(userId);
+
+    return { message: 'Email verified successfully' };
   }
 
   /**
@@ -242,13 +324,75 @@ export class AuthService {
     }
 
     // Generate JWT token
-    const payload = { sub: user.id, email: user.email };
+    const userId = user._id?.toString() || user.id?.toString();
+    const payload = { sub: userId, email: user.email, role: user.role };
     const access_token = this.jwtService.sign(payload);
 
     return {
       access_token,
       user: {
-        id: user.id,
+        _id: user._id || user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isEmailVerified: user.isEmailVerified,
+      },
+    };
+  }
+
+  /**
+   * Handle Google OAuth authentication
+   * Creates or finds user by email and returns JWT token
+   * @param googleUser - User data from Google OAuth
+   * @returns JWT access token and user information
+   */
+  async googleLogin(googleUser: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    picture?: string;
+    googleId: string;
+  }): Promise<{ access_token: string; user: any }> {
+    if (!googleUser || !googleUser.email) {
+      throw new UnauthorizedException('Invalid Google authentication data');
+    }
+
+    // Find user by email
+    let user = await this.userService.findByEmail(googleUser.email);
+
+    if (!user) {
+      // Create new user with Google authentication
+      user = await this.userService.createUser({
+        email: googleUser.email,
+        firstName: googleUser.firstName,
+        lastName: googleUser.lastName,
+        profilePicture: googleUser.picture,
+        authMethod: AuthMethod.GOOGLE,
+      });
+    } else {
+      // Update user if they exist but don't have Google auth
+      if (user.authMethod !== AuthMethod.GOOGLE) {
+        // Update auth method if needed
+        const userId = user._id?.toString() || user.id?.toString();
+        await this.userService.updateUser(userId, {
+          authMethod: AuthMethod.GOOGLE,
+          isEmailVerified: true,
+        });
+        user.authMethod = AuthMethod.GOOGLE;
+        user.isEmailVerified = true;
+      }
+    }
+
+    // Generate JWT token
+    const userId = user._id?.toString() || user.id?.toString();
+    const payload = { sub: userId, email: user.email, role: user.role };
+    const access_token = this.jwtService.sign(payload);
+
+    return {
+      access_token,
+      user: {
+        _id: user._id || user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,

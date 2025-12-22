@@ -130,4 +130,3 @@ describe('AuthService - Twilio SMS (Part 2)', () => {
     expect(result.otp).toBeUndefined();
   });
 });
-

@@ -19,4 +19,3 @@ export class CreateCategoryDto {
   @MaxLength(200, { message: 'icon must not exceed 200 characters' })
   icon?: string;
 }
-

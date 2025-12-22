@@ -2,11 +2,7 @@
  * Custom validator to check if two fields match
  * Used for password confirmation validation
  */
-import {
-  registerDecorator,
-  ValidationOptions,
-  ValidationArguments,
-} from 'class-validator';
+import { registerDecorator, ValidationOptions, ValidationArguments } from 'class-validator';
 
 export function Match(property: string, validationOptions?: ValidationOptions) {
   return function (object: object, propertyName: string) {
@@ -30,4 +26,3 @@ export function Match(property: string, validationOptions?: ValidationOptions) {
     });
   };
 }
-

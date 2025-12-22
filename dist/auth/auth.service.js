@@ -18,13 +18,15 @@ const jwt_1 = require("@nestjs/jwt");
 const config_1 = require("@nestjs/config");
 const user_service_1 = require("../user/user.service");
 const otp_service_1 = require("../otp/otp.service");
+const email_service_1 = require("../email/email.service");
 const user_schema_1 = require("../user/schemas/user.schema");
 const common_2 = require("@nestjs/common");
 const twilio_1 = __importDefault(require("twilio"));
 let AuthService = class AuthService {
-    constructor(userService, otpService, jwtService, configService) {
+    constructor(userService, otpService, emailService, jwtService, configService) {
         this.userService = userService;
         this.otpService = otpService;
+        this.emailService = emailService;
         this.jwtService = jwtService;
         this.configService = configService;
         this.twilioClient = null;
@@ -131,15 +133,17 @@ let AuthService = class AuthService {
             });
         }
         if (!user.isPhoneVerified) {
-            await this.userService.verifyPhone(user.id);
+            const userId = user._id?.toString() || user.id?.toString();
+            await this.userService.verifyPhone(userId);
             user.isPhoneVerified = true;
         }
-        const payload = { sub: user.id, phoneNumber: user.phoneNumber };
+        const userId = user._id?.toString() || user.id?.toString();
+        const payload = { sub: userId, phoneNumber: user.phoneNumber, role: user.role };
         const access_token = this.jwtService.sign(payload);
         return {
             access_token,
             user: {
-                id: user.id,
+                _id: user._id || user.id,
                 phoneNumber: user.phoneNumber,
                 role: user.role,
                 isPhoneVerified: user.isPhoneVerified,
@@ -164,12 +168,28 @@ let AuthService = class AuthService {
             firstName,
             lastName,
         });
-        const payload = { sub: user.id, email: user.email };
+        try {
+            await this.emailService.sendRegistrationSuccessEmail(dto.email, firstName);
+            console.log(`Registration success email sent to ${dto.email}`);
+        }
+        catch (error) {
+            console.error(`Failed to send registration success email to ${dto.email}:`, error);
+        }
+        try {
+            const emailOtp = await this.otpService.createOtp(dto.email);
+            await this.emailService.sendVerificationEmail(dto.email, emailOtp, firstName);
+            console.log(`Verification email sent to ${dto.email}`);
+        }
+        catch (error) {
+            console.error(`Failed to send verification email to ${dto.email}:`, error);
+        }
+        const userId = user._id?.toString() || user.id?.toString();
+        const payload = { sub: userId, email: user.email, role: user.role };
         const access_token = this.jwtService.sign(payload);
         return {
             access_token,
             user: {
-                id: user.id,
+                _id: user._id || user.id,
                 email: user.email,
                 firstName: user.firstName,
                 lastName: user.lastName,
@@ -177,6 +197,42 @@ let AuthService = class AuthService {
                 isEmailVerified: user.isEmailVerified,
             },
         };
+    }
+    async sendEmailVerification(email) {
+        const user = await this.userService.findByEmail(email);
+        if (!user) {
+            throw new common_1.UnauthorizedException('User with this email does not exist');
+        }
+        if (user.isEmailVerified) {
+            return { message: 'Email is already verified' };
+        }
+        const otp = await this.otpService.createOtp(email);
+        const isDevelopment = this.configService.get('NODE_ENV') !== 'production';
+        try {
+            await this.emailService.sendVerificationEmail(email, otp, user.firstName);
+            console.log(`Verification email sent to ${email}`);
+            return {
+                message: 'Verification email sent successfully',
+                otp: isDevelopment ? otp : undefined,
+            };
+        }
+        catch (error) {
+            console.error(`Failed to send verification email to ${email}:`, error);
+            throw new common_1.UnauthorizedException('Failed to send verification email');
+        }
+    }
+    async verifyEmail(email, otp) {
+        const user = await this.userService.findByEmail(email);
+        if (!user) {
+            throw new common_1.UnauthorizedException('User with this email does not exist');
+        }
+        const isValid = await this.otpService.verifyOtp(email, otp);
+        if (!isValid) {
+            throw new common_1.UnauthorizedException('Invalid or expired OTP');
+        }
+        const userId = user._id?.toString() || user.id?.toString();
+        await this.userService.verifyEmail(userId);
+        return { message: 'Email verified successfully' };
     }
     async emailLogin(dto) {
         const user = await this.userService.findByEmail(dto.email);
@@ -190,12 +246,53 @@ let AuthService = class AuthService {
         if (!isPasswordValid) {
             throw new common_1.UnauthorizedException('Invalid email or password');
         }
-        const payload = { sub: user.id, email: user.email };
+        const userId = user._id?.toString() || user.id?.toString();
+        const payload = { sub: userId, email: user.email, role: user.role };
         const access_token = this.jwtService.sign(payload);
         return {
             access_token,
             user: {
-                id: user.id,
+                _id: user._id || user.id,
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                role: user.role,
+                isEmailVerified: user.isEmailVerified,
+            },
+        };
+    }
+    async googleLogin(googleUser) {
+        if (!googleUser || !googleUser.email) {
+            throw new common_1.UnauthorizedException('Invalid Google authentication data');
+        }
+        let user = await this.userService.findByEmail(googleUser.email);
+        if (!user) {
+            user = await this.userService.createUser({
+                email: googleUser.email,
+                firstName: googleUser.firstName,
+                lastName: googleUser.lastName,
+                profilePicture: googleUser.picture,
+                authMethod: user_schema_1.AuthMethod.GOOGLE,
+            });
+        }
+        else {
+            if (user.authMethod !== user_schema_1.AuthMethod.GOOGLE) {
+                const userId = user._id?.toString() || user.id?.toString();
+                await this.userService.updateUser(userId, {
+                    authMethod: user_schema_1.AuthMethod.GOOGLE,
+                    isEmailVerified: true,
+                });
+                user.authMethod = user_schema_1.AuthMethod.GOOGLE;
+                user.isEmailVerified = true;
+            }
+        }
+        const userId = user._id?.toString() || user.id?.toString();
+        const payload = { sub: userId, email: user.email, role: user.role };
+        const access_token = this.jwtService.sign(payload);
+        return {
+            access_token,
+            user: {
+                _id: user._id || user.id,
                 email: user.email,
                 firstName: user.firstName,
                 lastName: user.lastName,
@@ -210,6 +307,7 @@ exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [user_service_1.UserService,
         otp_service_1.OtpService,
+        email_service_1.EmailService,
         jwt_1.JwtService,
         config_1.ConfigService])
 ], AuthService);

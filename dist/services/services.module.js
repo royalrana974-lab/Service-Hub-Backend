@@ -13,6 +13,9 @@ const services_controller_1 = require("./services.controller");
 const services_service_1 = require("./services.service");
 const service_schema_1 = require("./schemas/service.schema");
 const category_schema_1 = require("../categories/schemas/category.schema");
+const user_schema_1 = require("../user/schemas/user.schema");
+const provider_registration_schema_1 = require("../provider-registration/schemas/provider-registration.schema");
+const booking_schema_1 = require("../bookings/schemas/booking.schema");
 let ServicesModule = class ServicesModule {
 };
 exports.ServicesModule = ServicesModule;
@@ -22,6 +25,9 @@ exports.ServicesModule = ServicesModule = __decorate([
             mongoose_1.MongooseModule.forFeature([
                 { name: service_schema_1.Service.name, schema: service_schema_1.ServiceSchema },
                 { name: category_schema_1.Category.name, schema: category_schema_1.CategorySchema },
+                { name: user_schema_1.User.name, schema: user_schema_1.UserSchema },
+                { name: provider_registration_schema_1.ProviderRegistration.name, schema: provider_registration_schema_1.ProviderRegistrationSchema },
+                { name: booking_schema_1.Booking.name, schema: booking_schema_1.BookingSchema },
             ]),
         ],
         controllers: [services_controller_1.ServicesController],

@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# Run lint-staged to check staged files
-npx lint-staged
+# Run lint-staged with explicit config to avoid picking up old configs
+cd "$(dirname -- "$0")/../.." && npx lint-staged --config .lintstagedrc.json
 
 # Run tests before commit (optional - can be removed if too slow)
 # npm test
